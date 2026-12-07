@@ -10,6 +10,9 @@ Educational Unity project: a **First Person Shooter** built step by step, with t
 - **Cinemachine 3** (namespace `Unity.Cinemachine`: `CinemachineCamera`, `CinemachineBrain`...), not the Cinemachine 2 API.
 - Main scene: `Assets/Scenes/Level1.unity` (based on the Starter Assets TPS playground).
 - Our scripts live in `Assets/Scripts/` (`Player/`, `Editor/`...).
+- **AI Navigation 2.0** (`Unity.AI.Navigation`: `NavMeshSurface`, `NavMeshModifier`); the level NavMesh is the `NavMesh` object in Level1.
+- `Assets/GDTV Sharp Shooter Assets/` is an imported art package (low poly sci-fi models using a colour palette material with emission, UI images). **Do not modify it**: copy materials to `Assets/Materials/` before changing them.
+- Our materials go in `Assets/Materials/`, our prefabs in `Assets/Prefabs/`.
 - `Assets/Starter Assets/` is the imported Asset Store package (FPS/TPS controllers, robot, sample scenes). **Do not modify it**; extend it from our own scripts.
 - The player is `PlayerArmature` with `ThirdPersonController` for movement in both modes. `CameraModeSwitcher` toggles FPS/TPS with **M** by changing the Priority of two Cinemachine cameras (`FirstPersonCamera`, `ThirdPersonCamera`).
 - Input actions: `Assets/InputSystem_Actions.inputactions` and `Assets/Starter Assets/Runtime/InputSystem/StarterAssets.inputactions`.
