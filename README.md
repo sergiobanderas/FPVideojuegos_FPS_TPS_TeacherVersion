@@ -1,0 +1,70 @@
+# FPS / TPS Step by Step
+
+A step-by-step Unity project that builds a **First Person Shooter (FPS)** from scratch, designed so the player can **switch to a Third Person Shooter (TPS)** view at any time.
+
+Each step adds one feature and explains *what* we are building, *why* we build it that way, and *how* it works in Unity. The goal is to learn game development by building a complete, working shooter one small piece at a time.
+
+## Requirements
+
+| Tool | Version |
+|------|---------|
+| Unity Editor | 6000.6.9f1 (Unity 6) |
+| Render pipeline | Universal Render Pipeline (URP) 17.6 |
+| Input | Input System 1.20 |
+| Cameras | Cinemachine 3 |
+| Character controllers | [Starter Assets – First Person & Third Person Character Controllers](https://assetstore.unity.com/packages/3d/characters/first-person-third-person-character-controllers-196526) (Unity Asset Store) |
+| IDE | Visual Studio Code (or any C# IDE) |
+
+## Getting Started
+
+1. Clone this repository.
+2. Open the project folder with **Unity Hub** using the Unity version listed above.
+3. Open the scene `Assets/Scenes/Level1.unity`.
+4. Press **Play**. Press **M** to switch between first and third person.
+
+## Project Structure
+
+```
+Docs/                                # Detailed tutorial of each step (Markdown)
+Assets/
+├── Scenes/                          # Game scenes (Level1 is the main one)
+├── Scripts/                         # Our C# scripts
+│   ├── Player/                      # Player scripts (CameraModeSwitcher...)
+│   └── Editor/                      # Editor-only tools (scene builder...)
+├── Settings/                        # URP render pipeline assets and volume profiles
+├── Starter Assets/                  # Imported Asset Store package (do not modify)
+└── InputSystem_Actions.inputactions # Input actions (move, look, jump, attack...)
+```
+
+### Starter Assets
+
+The `Assets/Starter Assets` folder is created when importing the Unity package **Starter Assets – First Person & Third Person Character Controllers** from the Asset Store. It contains the first and third person controller scripts, the robot character with its animations, the Cinemachine camera prefabs and two sample scenes (`Sample/FirstPersonController/Playground.unity` and `Sample/ThirdPersonController/Playground.unity`).
+
+We do not modify the files in this folder: our own code goes in `Assets/Scripts`, so the package can be updated or reimported safely.
+
+## Steps
+
+The project is built in small steps. Each step has a **detailed tutorial** in the [`Docs/`](Docs/) folder that explains, step by step, what to do in the Unity Editor and how the code works.
+
+| Step | Summary | Tutorial |
+|------|---------|----------|
+| 0 – Project Setup | Unity 6 URP project with the new Input System, under Git version control. | – |
+| 1 – Import Assets and FPS ⇄ TPS Scene | Import the **Starter Assets** package and create the `Level1` scene, where the player walks, sprints and jumps, and switches between first and third person with **M** using a smooth Cinemachine camera blend. | [Step 1](Docs/Tutorial_FPS_TPS_Paso1_Importar_Assets_y_Crear_Escena_FPS_to_TPS.md) |
+
+## Roadmap
+
+A tentative plan of the upcoming steps (it may change as we go):
+
+- [x] Step 0 – Project setup
+- [x] Step 1 – Starter Assets: movement, jump, mouse look and FPS ⇄ TPS camera switch
+- [ ] Weapon and shooting (raycast)
+- [ ] Targets, health and damage
+- [ ] Aiming in third person and strafe animations
+- [ ] HUD: crosshair, ammo and health
+- [ ] Enemies with basic AI
+- [ ] Audio and visual effects
+- [ ] Game loop: menus, win and lose conditions
+
+## License
+
+Educational project for the Video Game Development vocational training course (FP Videojuegos).
