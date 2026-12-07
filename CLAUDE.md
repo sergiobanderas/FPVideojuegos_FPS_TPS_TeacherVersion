@@ -22,7 +22,7 @@ Educational Unity project: a **First Person Shooter** built step by step, with t
 ## Workflow
 
 - The project grows one step at a time. Each new feature is a new step.
-- Each step gets a detailed tutorial document in `Docs/` (Markdown, written in English), named `Tutorial_FPS_TPS_PasoN_<Short_Description>.md`. It explains step by step what to do in the Unity Editor and the code, so students can reproduce it by hand.
+- Each step gets a detailed tutorial document in `Docs/` (Markdown, written in English), named `Tutorial_FPS_TPS_StepN_<Short_Description>.md`. It explains step by step what to do in the Unity Editor and the code, so students can reproduce it by hand.
 - `Docs/` is committed to GitHub: the detail of each step lives there.
 - `README.md` only has a general summary: when a step is finished, add a row to the **Steps** table (step, one-line summary, link to its `Docs/` file) and update the **Roadmap** checklist.
 - Scene setup that would require hand-editing `.unity` YAML is done with an editor script (menu **Tools > FPS TPS**) in `Assets/Scripts/Editor/`, which the user runs from the Editor.
