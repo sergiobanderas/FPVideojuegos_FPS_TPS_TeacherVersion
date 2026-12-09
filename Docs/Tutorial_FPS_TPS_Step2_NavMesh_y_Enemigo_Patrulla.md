@@ -10,6 +10,7 @@
 - How to build an enemy **prefab** with a root object and a visual child.
 - How to move a character with a **NavMeshAgent**.
 - How to program a simple AI with a **state machine** (Patrol / Chase).
+- (Extra) How to connect separate parts of the NavMesh with a **NavMeshLink**, and cross it smoothly with a **coroutine**.
 
 ---
 
@@ -263,6 +264,148 @@ Press **Play** in `Level1`:
 
 ---
 
+## 8. Extra: connect platforms with a NavMeshLink
+
+### The problem: NavMesh islands
+
+The agent can only go where there is NavMesh, and only through areas that are **connected**. Look at the blue area in the Scene view: a platform that is higher than the **Step Height** (0.75 m), or that is separated by a gap, is baked as a separate **island**. The robot never goes there, because there is no path to it.
+
+Can the robot jump? **Not by itself.** The `Humanoid` agent type only climbs steps up to 0.75 m and slopes up to 45°, and that is walking, not jumping. The old Navigation window could generate jump links automatically (*Drop Height* / *Jump Distance*), but the **NavMeshSurface** of the AI Navigation package does not: we add the connections **by hand** with a **NavMeshLink**.
+
+### What a NavMeshLink is
+
+A **NavMeshLink** is a connection between two points of the NavMesh that are not connected. It tells the pathfinding: "from here you can get to there". The agent includes the link when it calculates a path, like a bridge.
+
+### Create the link
+
+We build a small platform that the **player can jump on**, so we can test the link ourselves. The player jumps **1.2 m** (`Jump Height` of the `ThirdPersonController`), and the agent only climbs steps of **0.75 m**. A platform **1 m** high is perfect: the player can jump on it, and the NavMesh bakes its top as a separate island.
+
+**Create the platform:**
+
+1. **GameObject > 3D Object > Cube**. Name it **`JumpPlatform`**.
+2. **Position** `(6, 0.5, 0)` (6 m to the right of the player start), **Rotation** `(0, 0, 0)`, **Scale** `(4, 1, 4)`. It is 1 m high, and its bottom is on the floor.
+3. Drag the material `GDTV Sharp Shooter Assets/Textures & Materials/Custom/Gray` onto it (optional).
+4. Select the `NavMesh` object and click **Bake** again: the level geometry changed. With **Show NavMesh** on, check that the floor and the top of the cube are **two separate blue areas**.
+
+**Create the link:**
+
+1. Select the `NavMesh` object and create an empty child: **right click > Create Empty**. Name it **`NavMeshLink_Platform`**.
+2. Set its **Position** to `(4, 0.57, 0)` and its **Rotation** to `(0, 0, 0)`. This is the middle point between the two ends of the link.
+3. **Add Component > NavMeshLink**.
+4. Set the two ends of the link. The values are **local** to the object, so they are relative to the position of step 2:
+   - **Start Point:** `(-0.8, -0.5, 0)` → world `(3.2, 0.07, 0)`: on the floor, in front of the cube.
+   - **End Point:** `(0.8, 0.5, 0)` → world `(4.8, 1.07, 0)`: on top of the cube.
+
+   You can also drag the handles of the link in the Scene view. The link is drawn as an **arc** between the two points.
+5. Check its settings:
+   - **Agent Type:** `Humanoid` (the same as the NavMeshSurface and the robot's NavMeshAgent).
+   - **Width:** `0` makes a link from point to point. A bigger value (for example `2`) makes a wide link, like the edge of a platform, so the agent can cross it at different places.
+   - **Bidirectional:** checked → the agent can go up **and** down. Unchecked → only from Start to End (useful for a drop that you cannot climb back).
+   - **Cost Override:** leave it off. If you turn it on, a bigger cost makes the agent prefer other paths when it can.
+   - **Area Type:** `Walkable`.
+
+> **Important:** each end must be **on the NavMesh** (on the blue area, not on the margin next to the walls). If an end is outside the NavMesh, the link does not connect anything and the agent ignores it.
+
+> A NavMeshLink does **not** need a Bake: it is added to the navigation when the game starts. If you move the link object during the game, turn on **Auto Update Positions**.
+
+### Try it
+
+1. Press **Play**. Walk towards the robot until it starts chasing you (closer than 10 m).
+2. Run back to the cube and **jump on it** (Space).
+3. The robot follows you **through the link**: it goes to the start of the link, floats up to the top of the cube and stops next to you.
+4. Jump down on the other side: the robot goes back down through the link (it is **Bidirectional**).
+5. While playing, select the robot: in the Scene view you can see its path go through the link.
+
+> **Test it without the link:** disable the `NavMeshLink` component and press Play again. When you are on the cube, the robot can not find a path to you: it stays on the floor, as close as it can get.
+
+### How the agent crosses the link
+
+By default, the NavMeshAgent crosses a link by itself (`autoTraverseOffMeshLink = true`): it moves in a **straight line** from Start to End at **constant speed** (4.5 m/s while chasing). Try it: the robot jumps onto the cube in a very **abrupt** way.
+
+We can move the agent across the link ourselves, with a smooth arc. We do it in a new small script, so `EnemyAI` stays the "brain" (it decides **where** to go) and the new script only decides **how** to cross a link.
+
+#### The AgentLinkMover script
+
+Create `Assets/Scripts/Enemies/AgentLinkMover.cs` and add it to the **root** of the `HoveringRobot` prefab (next to `EnemyAI`):
+
+```csharp
+[RequireComponent(typeof(NavMeshAgent))]
+public class AgentLinkMover : MonoBehaviour
+{
+    [SerializeField] private float linkDuration = 0.8f;  // seconds to cross a link
+    [SerializeField] private float arcHeight = 0.5f;     // extra height in the middle
+    [SerializeField] private float turnSpeed = 360f;
+
+    private NavMeshAgent agent;
+    private bool isCrossingLink;
+
+    private void Awake()
+    {
+        agent = GetComponent<NavMeshAgent>();
+        agent.autoTraverseOffMeshLink = false;   // we move it across links ourselves
+    }
+
+    private void Update()
+    {
+        if (agent.isOnOffMeshLink && !isCrossingLink)
+        {
+            StartCoroutine(CrossLink());
+        }
+    }
+    ...
+}
+```
+
+1. **`autoTraverseOffMeshLink = false`**: when the agent reaches a link, it **stops** there and waits.
+2. **`agent.isOnOffMeshLink`** becomes `true`: in `Update` we start a **coroutine** that moves the robot.
+3. The coroutine reads the end of the link from **`agent.currentOffMeshLinkData.endPos`** and moves the robot there in `linkDuration` seconds:
+
+```csharp
+private IEnumerator CrossLink()
+{
+    isCrossingLink = true;
+
+    OffMeshLinkData linkData = agent.currentOffMeshLinkData;
+    Vector3 startPosition = transform.position;
+    Vector3 endPosition = linkData.endPos + Vector3.up * agent.baseOffset;
+
+    float time = 0f;
+    while (time < linkDuration)
+    {
+        float t = time / linkDuration;
+
+        // SmoothStep: starts slowly, goes faster in the middle and slows down at the end.
+        float easedT = Mathf.SmoothStep(0f, 1f, t);
+        Vector3 position = Vector3.Lerp(startPosition, endPosition, easedT);
+
+        // Sin(t * PI) is 0 at the start, 1 in the middle and 0 at the end: a small arc.
+        position.y += arcHeight * Mathf.Sin(t * Mathf.PI);
+        transform.position = position;
+
+        FaceDirection(endPosition - startPosition);
+
+        time += Time.deltaTime;
+        yield return null;   // wait until the next frame
+    }
+
+    transform.position = endPosition;
+    agent.CompleteOffMeshLink();   // the link is done: continue along the path
+    isCrossingLink = false;
+}
+```
+
+4. At the end, **`agent.CompleteOffMeshLink()`** tells the agent that the link is done, and it continues along its path.
+
+Key ideas:
+
+- A **coroutine** (`IEnumerator` + `StartCoroutine`) is a method that runs a little every frame: each `yield return null` waits until the next frame. It is perfect for movements that last some time.
+- **`Mathf.SmoothStep`** turns a linear value from 0 to 1 into a smooth one: no sudden start or stop.
+- **`Mathf.Sin(t * Mathf.PI)`** draws half a wave: a simple way to make an **arc**.
+
+See the full script (with `FaceDirection`, which turns the robot towards the end of the link) in [`AgentLinkMover.cs`](../Assets/Scripts/Enemies/AgentLinkMover.cs). Press **Play** again: now the robot floats up to the cube with a smooth arc. Change **Link Duration** and **Arc Height** in the Inspector to see the difference.
+
+---
+
 ## Shortcut for the teacher: build it automatically
 
 Sections 2, 4 and 5 can be done automatically with [`Assets/Scripts/Editor/Step2EnemyBuilder.cs`](../Assets/Scripts/Editor/Step2EnemyBuilder.cs):
@@ -270,6 +413,12 @@ Sections 2, 4 and 5 can be done automatically with [`Assets/Scripts/Editor/Step2
 **Tools > FPS TPS > Step 2 - Add NavMesh and Enemy**
 
 It bakes the NavMesh, creates the `HoveringRobot` material (with emission), the Bloom volume, the `HoveringRobot` prefab (sized automatically from the model) and places one robot in front of the player. It can be run again safely.
+
+The extra section 8 can be done automatically with [`Assets/Scripts/Editor/Step2NavMeshLinkBuilder.cs`](../Assets/Scripts/Editor/Step2NavMeshLinkBuilder.cs):
+
+**Tools > FPS TPS > Step 2 Extra - Add Jump Platform with NavMeshLink**
+
+It creates the `JumpPlatform` cube, bakes the NavMesh again and creates `NavMeshLink_Platform` under the `NavMesh` object, with both ends snapped to the closest NavMesh point (`NavMesh.SamplePosition`). Run the Step 2 tool first, because it needs the `NavMesh` object. It can be run again safely.
 
 ---
 
@@ -281,9 +430,13 @@ It bakes the NavMesh, creates the `HoveringRobot` material (with emission), the 
 | `Assets/Scenes/Level1/NavMesh-Level1.asset` | Baked NavMesh data |
 | `Assets/Materials/HoveringRobot.mat` | Palette material with emission for the robot |
 | `Global Volume` + `Assets/Settings/Level1VolumeProfile.asset` | Bloom, so emissive parts glow |
-| `Assets/Prefabs/Enemies/HoveringRobot.prefab` | The enemy: NavMeshAgent + collider + NavMeshModifier + EnemyAI |
+| `Assets/Prefabs/Enemies/HoveringRobot.prefab` | The enemy: NavMeshAgent + collider + NavMeshModifier + EnemyAI + AgentLinkMover |
 | `Assets/Scripts/Enemies/EnemyAI.cs` | State machine: Patrol / Chase |
 | `Assets/Scripts/Enemies/HoverMotion.cs` | Floating animation of the model |
+| `Assets/Scripts/Enemies/AgentLinkMover.cs` | (Extra) Crosses NavMeshLinks with a smooth arc |
+| `JumpPlatform` (Cube) | (Extra) A 1 m high platform the player can jump on |
+| `NavMeshLink_Platform` (NavMeshLink) | (Extra) Connects the floor with the top of `JumpPlatform` |
 | `Assets/Scripts/Editor/Step2EnemyBuilder.cs` | Builds everything automatically (teacher shortcut) |
+| `Assets/Scripts/Editor/Step2NavMeshLinkBuilder.cs` | (Extra) Creates the NavMeshLink automatically (teacher shortcut) |
 
-**Key ideas:** the **NavMesh** is the map, the **NavMeshAgent** is the driver that follows it, and the **state machine** is the brain that decides where to go.
+**Key ideas:** the **NavMesh** is the map, the **NavMeshAgent** is the driver that follows it, and the **state machine** is the brain that decides where to go. A **NavMeshLink** is a bridge between two parts of the map that are not connected.

@@ -56,7 +56,7 @@ The project is built in small steps. Each step has a **detailed tutorial** in th
 |------|---------|----------|
 | 0 – Project Setup | Unity 6 URP project with the new Input System, under Git version control. | – |
 | 1 – Import Assets and FPS ⇄ TPS Scene | Import the **Starter Assets** package and create the `Level1` scene, where the player walks, sprints and jumps, and switches between first and third person with **M** using a smooth Cinemachine camera blend. | [Step 1](Docs/Tutorial_FPS_TPS_Step1_Importar_Assets_y_Crear_Escena_FPS_to_TPS.md) |
-| 2 – NavMesh and Patrolling Enemy | Bake a **NavMesh** for the whole level and add a hovering robot enemy (palette material with emission + Bloom) that **patrols** with a **NavMeshAgent** and **chases** the player when closer than 10 m. | [Step 2](Docs/Tutorial_FPS_TPS_Step2_NavMesh_y_Enemigo_Patrulla.md) |
+| 2 – NavMesh and Patrolling Enemy | Bake a **NavMesh** for the whole level and add a hovering robot enemy (palette material with emission + Bloom) that **patrols** with a **NavMeshAgent** and **chases** the player when closer than 10 m. Extra: connect NavMesh islands with a **NavMeshLink**. | [Step 2](Docs/Tutorial_FPS_TPS_Step2_NavMesh_y_Enemigo_Patrulla.md) |
 
 ## Roadmap
 

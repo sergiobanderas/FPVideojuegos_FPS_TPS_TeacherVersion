@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 1188300874173587850}
   - component: {fileID: 6501908768431516785}
   - component: {fileID: 8489623237160875803}
+  - component: {fileID: 4195907443916121260}
   m_Layer: 0
   m_Name: HoveringRobot
   m_TagString: Untagged
@@ -121,6 +122,21 @@ MonoBehaviour:
   loseDistance: 15
   chaseSpeed: 4.5
   chaseStoppingDistance: 2
+  turnSpeed: 360
+--- !u!114 &4195907443916121260
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 942273899099051094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e35c385f15a18f48b4e4d84c8e4c0d6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AgentLinkMover
+  linkDuration: 0.8
+  arcHeight: 0.5
   turnSpeed: 360
 --- !u!1001 &3389275614051649145
 PrefabInstance:

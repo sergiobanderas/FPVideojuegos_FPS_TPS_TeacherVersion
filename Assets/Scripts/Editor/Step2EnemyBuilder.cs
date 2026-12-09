@@ -86,7 +86,8 @@ public static class Step2EnemyBuilder
         return surface;
     }
 
-    private static void BakeNavMesh(NavMeshSurface surface)
+    // Public so other builders (for example Step2NavMeshLinkBuilder) can bake again after changing the level.
+    public static void BakeNavMesh(NavMeshSurface surface)
     {
         surface.BuildNavMesh();
 
@@ -168,6 +169,9 @@ public static class Step2EnemyBuilder
         modifier.ignoreFromBuild = true;
 
         root.AddComponent<EnemyAI>();
+
+        // Crosses NavMeshLinks with a smooth arc instead of a straight line.
+        root.AddComponent<AgentLinkMover>();
 
         EnsureFolder("Assets", "Prefabs");
         EnsureFolder("Assets/Prefabs", "Enemies");
