@@ -31,9 +31,10 @@ Docs/                                # Detailed tutorial of each step (Markdown)
 Assets/
 ├── Scenes/                          # Game scenes (Level1 is the main one)
 ├── Scripts/                         # Our C# scripts
-│   ├── Player/                      # Player scripts (CameraModeSwitcher...)
+│   ├── Player/                      # Player scripts (CameraModeSwitcher, WeaponArmIK...)
 │   ├── Enemies/                     # Enemy scripts (EnemyAI, HoverMotion...)
 │   └── Editor/                      # Editor-only tools (scene builder...)
+├── Animations/                      # Our Animator Controllers (PlayerArmature, with IK Pass)
 ├── Materials/                       # Our materials (HoveringRobot...)
 ├── Prefabs/                         # Our prefabs (Enemies/HoveringRobot...)
 ├── Settings/                        # URP render pipeline assets and volume profiles
@@ -57,6 +58,7 @@ The project is built in small steps. Each step has a **detailed tutorial** in th
 | 0 – Project Setup | Unity 6 URP project with the new Input System, under Git version control. | – |
 | 1 – Import Assets and FPS ⇄ TPS Scene | Import the **Starter Assets** package and create the `Level1` scene, where the player walks, sprints and jumps, and switches between first and third person with **M** using a smooth Cinemachine camera blend. | [Step 1](Docs/Tutorial_FPS_TPS_Step1_Importar_Assets_y_Crear_Escena_FPS_to_TPS.md) |
 | 2 – NavMesh and Patrolling Enemy | Bake a **NavMesh** for the whole level and add a hovering robot enemy (palette material with emission + Bloom) that **patrols** with a **NavMeshAgent** and **chases** the player when closer than 10 m. Extra: connect NavMesh islands with a **NavMeshLink**. | [Step 2](Docs/Tutorial_FPS_TPS_Step2_NavMesh_y_Enemigo_Patrulla.md) |
+| 3 – Equip a Pistol | Equip a pistol in both views: in **first person** it is in front of the camera with a **crosshair** in an overlay canvas; in **third person** it is in the character's hand, with the arm raised by **humanoid IK** (`OnAnimatorIK`) and following the camera pitch. | [Step 3](Docs/Tutorial_FPS_TPS_Step3_Equip_Pistol.md) |
 
 ## Roadmap
 
@@ -65,10 +67,11 @@ A tentative plan of the upcoming steps (it may change as we go):
 - [x] Step 0 – Project setup
 - [x] Step 1 – Starter Assets: movement, jump, mouse look and FPS ⇄ TPS camera switch
 - [x] Step 2 – NavMesh and patrolling enemy (Patrol / Chase)
-- [ ] Weapon and shooting (raycast)
+- [x] Step 3 – Equip a pistol (FPS view and TPS arm IK) and crosshair
+- [ ] Shooting (raycast)
 - [ ] Targets, health and damage
 - [ ] Aiming in third person and strafe animations
-- [ ] HUD: crosshair, ammo and health
+- [ ] HUD: ammo and health
 - [ ] Enemies attacking the player
 - [ ] Audio and visual effects
 - [ ] Game loop: menus, win and lose conditions

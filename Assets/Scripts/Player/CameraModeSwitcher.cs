@@ -25,6 +25,8 @@ public enum CameraMode
 ///   (the blend style and duration are set in the brain's "Default Blend").
 /// - In first person we hide the character's body (but keep its shadow) and make the body
 ///   face where the camera looks, like in a classic FPS.
+/// - The player has two weapon models: one in the character's hand (hidden with the body in
+///   first person) and one in front of the first person camera (shown only in first person).
 /// </summary>
 // Run after ThirdPersonController.Update (default order 0), so our body rotation wins.
 [DefaultExecutionOrder(100)]
@@ -57,8 +59,10 @@ public class CameraModeSwitcher : MonoBehaviour
     [SerializeField] private CinemachineCamera firstPersonCamera;
     [Tooltip("Cinemachine camera placed behind the player's shoulder")]
     [SerializeField] private CinemachineCamera thirdPersonCamera;
-    [Tooltip("Renderers of the character's body, hidden in first person")]
+    [Tooltip("Renderers of the character's body (and its third person weapon), hidden in first person")]
     [SerializeField] private Renderer[] bodyRenderers;
+    [Tooltip("Objects shown only in first person, like the first person weapon and the crosshair")]
+    [SerializeField] private GameObject[] firstPersonOnlyObjects;
 
     [Header("Input")]
     [Tooltip("Action that toggles between first and third person")]
@@ -117,6 +121,9 @@ public class CameraModeSwitcher : MonoBehaviour
     {
         mainCamera = Camera.main.transform;
         SetMode(startMode);
+
+        // The camera starts far from the eyes: show the body and hide the first person objects.
+        SetBodyVisible(true);
     }
 
     private void Update()
@@ -188,18 +195,27 @@ public class CameraModeSwitcher : MonoBehaviour
         bool cameraIsAtEyes = Vector3.Distance(mainCamera.position, firstPersonCamera.transform.position) < hideBodyDistance;
         bool shouldBeVisible = currentMode == CameraMode.ThirdPerson || !cameraIsAtEyes;
 
-        if (shouldBeVisible == isBodyVisible)
+        if (shouldBeVisible != isBodyVisible)
         {
-            return;
+            SetBodyVisible(shouldBeVisible);
         }
+    }
 
-        isBodyVisible = shouldBeVisible;
+    private void SetBodyVisible(bool visible)
+    {
+        isBodyVisible = visible;
 
         // ShadowsOnly: the body is invisible but still casts its shadow on the ground.
-        ShadowCastingMode shadowMode = isBodyVisible ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
+        ShadowCastingMode shadowMode = visible ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
         foreach (Renderer bodyRenderer in bodyRenderers)
         {
             bodyRenderer.shadowCastingMode = shadowMode;
+        }
+
+        // The first person objects (the FPS weapon, the crosshair) are the opposite: only visible when the body is hidden.
+        foreach (GameObject firstPersonObject in firstPersonOnlyObjects)
+        {
+            firstPersonObject.SetActive(!visible);
         }
     }
 }
