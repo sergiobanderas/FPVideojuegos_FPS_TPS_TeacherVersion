@@ -236,8 +236,8 @@ This "over the shoulder" view is the classic view of third person shooters.
 The changes in `CameraModeSwitcher.cs`:
 
 ```csharp
-[Tooltip("Objects shown only in first person, like the first person weapon")]
-[SerializeField] private GameObject[] firstPersonOnlyObjects;   // the FPS weapon and the crosshair
+[Tooltip("Objects shown only in first person, like the first person weapon and the crosshair")]
+[SerializeField] private GameObject[] firstPersonOnlyObjects;
 ```
 
 ```csharp

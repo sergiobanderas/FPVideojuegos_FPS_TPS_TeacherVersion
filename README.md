@@ -51,7 +51,7 @@ We do not modify the files in this folder: our own code goes in `Assets/Scripts`
 
 ## Steps
 
-The project is built in small steps. Each step has a **detailed tutorial** in the [`Docs/`](Docs/) folder that explains, step by step, what to do in the Unity Editor and how the code works.
+The project is built in small steps. Each step has a **detailed tutorial** in the [`Docs/`](Docs/) folder that explains, step by step, what to do in the Unity Editor and how the code works. A Spanish translation of each tutorial is in [`Docs/ES/`](Docs/ES/).
 
 | Step | Summary | Tutorial |
 |------|---------|----------|
