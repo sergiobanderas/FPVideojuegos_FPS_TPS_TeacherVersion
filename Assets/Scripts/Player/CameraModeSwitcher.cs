@@ -23,8 +23,9 @@ public enum CameraMode
 /// - To switch, we change the cameras' Priority. The CinemachineBrain on the Main Camera
 ///   always shows the camera with the highest priority and blends smoothly between them
 ///   (the blend style and duration are set in the brain's "Default Blend").
-/// - In first person we hide the character's body (but keep its shadow) and make the body
-///   face where the camera looks, like in a classic FPS.
+/// - In first person we hide the character's body (but keep its shadow).
+/// - In both modes the body faces where the camera looks: in a FPS it is the classic view, and in
+///   a TPS (like Fortnite) it keeps the weapon pointing at the crosshair, so the shots make sense.
 /// - The player has two weapon models: one in the character's hand (hidden with the body in
 ///   first person) and one in front of the first person camera (shown only in first person).
 /// </summary>
@@ -61,8 +62,12 @@ public class CameraModeSwitcher : MonoBehaviour
     [SerializeField] private CinemachineCamera thirdPersonCamera;
     [Tooltip("Renderers of the character's body (and its third person weapon), hidden in first person")]
     [SerializeField] private Renderer[] bodyRenderers;
-    [Tooltip("Objects shown only in first person, like the first person weapon and the crosshair")]
+    [Tooltip("Objects shown only in first person, like the first person weapon")]
     [SerializeField] private GameObject[] firstPersonOnlyObjects;
+
+    [Header("Third Person")]
+    [Tooltip("Third person: the body always faces the camera direction (like Fortnite), so the weapon points at the crosshair")]
+    [SerializeField] private bool faceCameraInThirdPerson = true;
 
     [Header("Input")]
     [Tooltip("Action that toggles between first and third person")]
@@ -133,7 +138,9 @@ public class CameraModeSwitcher : MonoBehaviour
             ToggleMode();
         }
 
-        if (currentMode == CameraMode.FirstPerson)
+        // In third person this is a design choice: with the body always facing the camera, the shots go
+        // where the weapon points. Side and back movement look like sliding (no strafe animations).
+        if (currentMode == CameraMode.FirstPerson || faceCameraInThirdPerson)
         {
             FaceCameraDirection();
         }
@@ -175,7 +182,7 @@ public class CameraModeSwitcher : MonoBehaviour
     }
 
     /// <summary>
-    /// In a FPS the body always looks where the camera looks.
+    /// The body looks where the camera looks (always in a FPS, and in a TPS too when faceCameraInThirdPerson is on, like Fortnite).
     /// ThirdPersonController rotates the body towards the movement direction,
     /// so we override that rotation with the camera's horizontal angle (yaw).
     /// </summary>
@@ -212,7 +219,7 @@ public class CameraModeSwitcher : MonoBehaviour
             bodyRenderer.shadowCastingMode = shadowMode;
         }
 
-        // The first person objects (the FPS weapon, the crosshair) are the opposite: only visible when the body is hidden.
+        // The first person objects (the FPS weapon) are the opposite: only visible when the body is hidden.
         foreach (GameObject firstPersonObject in firstPersonOnlyObjects)
         {
             firstPersonObject.SetActive(!visible);

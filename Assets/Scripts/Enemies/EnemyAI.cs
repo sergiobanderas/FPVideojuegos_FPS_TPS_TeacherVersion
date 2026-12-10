@@ -38,8 +38,8 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private float loseDistance = 15f;
     [Tooltip("Movement speed (m/s) while chasing")]
     [SerializeField] private float chaseSpeed = 4.5f;
-    [Tooltip("The enemy stops at this distance (m) from the player")]
-    [SerializeField] private float chaseStoppingDistance = 2f;
+    [Tooltip("The enemy stops at this distance (m) from the player, so it does not get stuck to the player's body and weapon")]
+    [SerializeField] private float chaseStoppingDistance = 2.5f;
     [Tooltip("How fast the enemy turns to face the player when it is stopped (degrees/s)")]
     [SerializeField] private float turnSpeed = 360f;
 
@@ -110,6 +110,7 @@ public class EnemyAI : MonoBehaviour
         switch (newState)
         {
             case EnemyState.Patrol:
+                agent.isStopped = false;
                 agent.speed = patrolSpeed;
                 agent.stoppingDistance = 0f;
                 GoToRandomPatrolPoint();
@@ -140,14 +141,23 @@ public class EnemyAI : MonoBehaviour
 
     private void UpdateChase()
     {
-        // The player moves, so we update the destination every frame.
-        agent.SetDestination(player.position);
+        float distanceToPlayer = Vector3.Distance(transform.position, player.position);
 
-        // When the agent is stopped next to the player it does not rotate by itself: face the player.
-        if (agent.remainingDistance <= agent.stoppingDistance)
+        // We stop the agent ourselves. The NavMeshAgent only starts to brake when it reaches its stopping distance,
+        // and at chase speed it needs almost 1 m to brake: it would end up stuck to the player.
+        if (distanceToPlayer <= chaseStoppingDistance)
         {
+            agent.isStopped = true;
+            agent.velocity = Vector3.zero;
+
+            // A stopped agent does not rotate by itself: face the player.
             FacePlayer();
+            return;
         }
+
+        // The player moves, so we update the destination every frame.
+        agent.isStopped = false;
+        agent.SetDestination(player.position);
     }
 
     private void GoToRandomPatrolPoint()
