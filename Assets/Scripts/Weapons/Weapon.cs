@@ -26,6 +26,10 @@ public class Weapon : MonoBehaviour
     [SerializeField] private Transform firstPersonMuzzle;
     [Tooltip("Muzzle (end of the barrel) of the third person weapon model")]
     [SerializeField] private Transform thirdPersonMuzzle;
+    [Tooltip("Particle system played at the muzzle of the first person weapon when we shoot")]
+    [SerializeField] private ParticleSystem firstPersonMuzzleFlash;
+    [Tooltip("Particle system played at the muzzle of the third person weapon when we shoot")]
+    [SerializeField] private ParticleSystem thirdPersonMuzzleFlash;
 
     [Header("Input")]
     [Tooltip("Action that fires the weapon. You can add more bindings, like <Gamepad>/rightTrigger")]
@@ -63,6 +67,9 @@ public class Weapon : MonoBehaviour
     private void Shoot()
     {
         Transform muzzle = GetActiveMuzzle();
+
+        // The muzzle flash plays on every shot, even when we shoot at the sky and hit nothing.
+        PlayMuzzleFlash();
 
         // Without a muzzle (not set in the Inspector) we shoot from the camera, as before.
         Vector3 origin = muzzle != null ? muzzle.position : Camera.main.transform.position;
@@ -129,6 +136,21 @@ public class Weapon : MonoBehaviour
         }
 
         return thirdPersonMuzzle;
+    }
+
+    /// <summary>
+    /// Plays the muzzle flash of the visible weapon model.
+    /// Play() also starts the particle systems that are children of this one.
+    /// </summary>
+    private void PlayMuzzleFlash()
+    {
+        bool isFirstPerson = firstPersonMuzzle != null && firstPersonMuzzle.gameObject.activeInHierarchy;
+        ParticleSystem muzzleFlash = isFirstPerson ? firstPersonMuzzleFlash : thirdPersonMuzzleFlash;
+
+        if (muzzleFlash != null)
+        {
+            muzzleFlash.Play();
+        }
     }
 
     /// <summary>

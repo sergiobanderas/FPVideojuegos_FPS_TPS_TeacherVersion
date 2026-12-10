@@ -12,6 +12,7 @@ Educational Unity project: a **First Person Shooter** built step by step, with t
 - Our scripts live in `Assets/Scripts/` (`Player/`, `Editor/`...).
 - **AI Navigation 2.0** (`Unity.AI.Navigation`: `NavMeshSurface`, `NavMeshModifier`); the level NavMesh is the `NavMesh` object in Level1.
 - `Assets/GDTV Sharp Shooter Assets/` is an imported art package (low poly sci-fi models using a colour palette material with emission, UI images). **Do not modify it**: copy materials to `Assets/Materials/` before changing them.
+- `Assets/SimpleFX/` is the imported Asset Store particle pack "Simple FX - Cartoon Particles" (most materials use the Built-in Standard shader). **Do not modify it**: make tweaked copies of its effects as our own prefabs (e.g. `Assets/Prefabs/Effects/MuzzleFlash`) with our own URP materials.
 - Our materials go in `Assets/Materials/`, our prefabs in `Assets/Prefabs/`.
 - `Assets/Starter Assets/` is the imported Asset Store package (FPS/TPS controllers, robot, sample scenes). **Do not modify it**; extend it from our own scripts.
 - The player is `PlayerArmature` with `ThirdPersonController` for movement in both modes. `CameraModeSwitcher` toggles FPS/TPS with **M** by changing the Priority of two Cinemachine cameras (`FirstPersonCamera`, `ThirdPersonCamera`).
