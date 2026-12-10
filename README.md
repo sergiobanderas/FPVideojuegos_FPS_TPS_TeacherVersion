@@ -36,7 +36,7 @@ Assets/
 │   ├── Enemies/                     # Enemy scripts (EnemyAI, HoverMotion, EnemyHealth...)
 │   ├── Weapons/                     # Weapon scripts (Weapon...)
 │   └── Editor/                      # Editor-only tools (scene builder...)
-├── Animations/                      # Our Animator Controllers (PlayerArmature, with IK Pass)
+├── Animations/                      # Our Animator Controllers (PlayerArmature with IK Pass, Weapon kickback)
 ├── Materials/                       # Our materials (HoveringRobot...)
 ├── Prefabs/                         # Our prefabs (Enemies/HoveringRobot, Effects/MuzzleFlash...)
 ├── Settings/                        # URP render pipeline assets and volume profiles
@@ -64,6 +64,7 @@ The project is built in small steps. Each step has a **detailed tutorial** in th
 | 3 – Equip a Pistol | Equip a pistol in both views: in **first person** it is in front of the camera with a **crosshair** in an overlay canvas; in **third person** it is in the character's hand, with the arm raised by **humanoid IK** (`OnAnimatorIK`) and following the camera pitch. | [Step 3](Docs/Tutorial_FPS_TPS_Step3_Equip_Pistol.md) |
 | 4 – Raycast, Shoot Input and Enemy Health | Shoot with the left mouse button: a **raycast** from the centre of the screen (works in both views, ignoring the `Player` layer). Robots get an **EnemyHealth** component and are destroyed after 3 hits. A glowing **tracer** (LineRenderer) shows each shot from the gun muzzle to the hit point. In third person the body faces the camera and the shot has two phases (camera aim, then muzzle ray), like Fortnite. | [Step 4](Docs/Tutorial_FPS_TPS_Step4_Raycast_Shoot_Enemy_Health.md) |
 | 5 – Muzzle Flash | A **particle system** (tweaked copy of a Simple FX effect) bursts at the muzzle of the visible pistol on every shot. HDR material + Bloom make it glow. | [Step 5](Docs/Tutorial_FPS_TPS_Step5_Muzzle_Flash.md) |
+| 6 – Weapon Animation | The pistol **kicks back** on every shot: an **Animator** on a `Kickback` parent plays a recorded clip from code (`Animator.Play`), in both views. The weapon no longer goes through walls: an **overlay camera** draws the FPS weapon on top, and in TPS the arm IK **raises the weapon** next to walls. In TPS the arm is bent while walking, and stretches with a **recoil** when shooting. | [Step 6](Docs/Tutorial_FPS_TPS_Step6_Weapon_Animation.md) |
 
 ## Roadmap
 
@@ -75,6 +76,7 @@ A tentative plan of the upcoming steps (it may change as we go):
 - [x] Step 3 – Equip a pistol (FPS view and TPS arm IK) and crosshair
 - [x] Step 4 – Raycast shooting, shoot input and enemy health
 - [x] Step 5 – Muzzle flash (particle system)
+- [x] Step 6 – Weapon kickback animation and weapons not going through walls
 - [ ] Hit effects (impact, robot explosion)
 - [ ] Aiming in third person and strafe animations
 - [ ] HUD: ammo and health

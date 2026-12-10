@@ -11,6 +11,9 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class Weapon : MonoBehaviour
 {
+    // Name of the state in the Weapon Animator Controller. A const avoids typing the same string in many places.
+    private const string ShootStateName = "Shoot";
+
     [Header("Shot")]
     [Tooltip("Damage done to an enemy with each shot")]
     [SerializeField] private int damageAmount = 1;
@@ -30,6 +33,12 @@ public class Weapon : MonoBehaviour
     [SerializeField] private ParticleSystem firstPersonMuzzleFlash;
     [Tooltip("Particle system played at the muzzle of the third person weapon when we shoot")]
     [SerializeField] private ParticleSystem thirdPersonMuzzleFlash;
+    [Tooltip("Animator (with the Weapon controller) on the Kickback object of the first person weapon")]
+    [SerializeField] private Animator firstPersonWeaponAnimator;
+    [Tooltip("Animator (with the Weapon controller) on the Kickback object of the third person weapon")]
+    [SerializeField] private Animator thirdPersonWeaponAnimator;
+    [Tooltip("Arm IK of the character: in third person the arm stretches and kicks back when we shoot")]
+    [SerializeField] private WeaponArmIK armIK;
 
     [Header("Input")]
     [Tooltip("Action that fires the weapon. You can add more bindings, like <Gamepad>/rightTrigger")]
@@ -68,8 +77,15 @@ public class Weapon : MonoBehaviour
     {
         Transform muzzle = GetActiveMuzzle();
 
-        // The muzzle flash plays on every shot, even when we shoot at the sky and hit nothing.
+        // The muzzle flash and the kickback play on every shot, even when we shoot at the sky and hit nothing.
         PlayMuzzleFlash();
+        PlayKickback();
+
+        // The arm IK only changes what we see in third person (in first person the body is hidden).
+        if (armIK != null)
+        {
+            armIK.OnShoot();
+        }
 
         // Without a muzzle (not set in the Inspector) we shoot from the camera, as before.
         Vector3 origin = muzzle != null ? muzzle.position : Camera.main.transform.position;
@@ -125,17 +141,11 @@ public class Weapon : MonoBehaviour
     }
 
     /// <summary>
-    /// The muzzle of the visible weapon model. The first person weapon is only active in first person
-    /// (CameraModeSwitcher), so it tells us which model is visible.
+    /// The muzzle of the visible weapon model.
     /// </summary>
     private Transform GetActiveMuzzle()
     {
-        if (firstPersonMuzzle != null && firstPersonMuzzle.gameObject.activeInHierarchy)
-        {
-            return firstPersonMuzzle;
-        }
-
-        return thirdPersonMuzzle;
+        return IsFirstPersonWeaponVisible() ? firstPersonMuzzle : thirdPersonMuzzle;
     }
 
     /// <summary>
@@ -144,13 +154,36 @@ public class Weapon : MonoBehaviour
     /// </summary>
     private void PlayMuzzleFlash()
     {
-        bool isFirstPerson = firstPersonMuzzle != null && firstPersonMuzzle.gameObject.activeInHierarchy;
-        ParticleSystem muzzleFlash = isFirstPerson ? firstPersonMuzzleFlash : thirdPersonMuzzleFlash;
+        ParticleSystem muzzleFlash = IsFirstPersonWeaponVisible() ? firstPersonMuzzleFlash : thirdPersonMuzzleFlash;
 
         if (muzzleFlash != null)
         {
             muzzleFlash.Play();
         }
+    }
+
+    /// <summary>
+    /// Plays the kickback animation of the visible weapon model.
+    /// </summary>
+    private void PlayKickback()
+    {
+        Animator weaponAnimator = IsFirstPersonWeaponVisible() ? firstPersonWeaponAnimator : thirdPersonWeaponAnimator;
+        if (weaponAnimator == null)
+        {
+            return;
+        }
+
+        // Play(state, layer, normalizedTime): layer 0 is the Base Layer, and time 0 is the start of the clip.
+        // Passing time 0 restarts the animation on every shot, even if the previous kickback has not finished.
+        weaponAnimator.Play(ShootStateName, 0, 0f);
+    }
+
+    /// <summary>
+    /// The first person weapon is only active in first person (CameraModeSwitcher), so it tells us which model is visible.
+    /// </summary>
+    private bool IsFirstPersonWeaponVisible()
+    {
+        return firstPersonMuzzle != null && firstPersonMuzzle.gameObject.activeInHierarchy;
     }
 
     /// <summary>
