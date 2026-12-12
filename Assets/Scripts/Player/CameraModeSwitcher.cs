@@ -60,10 +60,12 @@ public class CameraModeSwitcher : MonoBehaviour
     [SerializeField] private CinemachineCamera firstPersonCamera;
     [Tooltip("Cinemachine camera placed behind the player's shoulder")]
     [SerializeField] private CinemachineCamera thirdPersonCamera;
-    [Tooltip("Renderers of the character's body (and its third person weapon), hidden in first person")]
+    [Tooltip("Renderers of the character's body, hidden in first person")]
     [SerializeField] private Renderer[] bodyRenderers;
     [Tooltip("Objects shown only in first person, like the first person weapon")]
     [SerializeField] private GameObject[] firstPersonOnlyObjects;
+    [Tooltip("Third person weapon mount: the weapon inside it is hidden like the body in first person")]
+    [SerializeField] private Transform thirdPersonWeaponMount;
 
     [Header("Third Person")]
     [Tooltip("Third person: the body always faces the camera direction (like Fortnite), so the weapon points at the crosshair")]
@@ -208,6 +210,14 @@ public class CameraModeSwitcher : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Called by WeaponInventory after it creates a new weapon model: hides the third person weapon if we are in first person.
+    /// </summary>
+    public void RefreshWeaponVisibility()
+    {
+        SetBodyVisible(isBodyVisible);
+    }
+
     private void SetBodyVisible(bool visible)
     {
         isBodyVisible = visible;
@@ -217,6 +227,15 @@ public class CameraModeSwitcher : MonoBehaviour
         foreach (Renderer bodyRenderer in bodyRenderers)
         {
             bodyRenderer.shadowCastingMode = shadowMode;
+        }
+
+        // The third person weapon is created when the player changes the weapon, so we look for its renderers now.
+        if (thirdPersonWeaponMount != null)
+        {
+            foreach (Renderer weaponRenderer in thirdPersonWeaponMount.GetComponentsInChildren<Renderer>())
+            {
+                weaponRenderer.shadowCastingMode = shadowMode;
+            }
         }
 
         // The first person objects (the FPS weapon) are the opposite: only visible when the body is hidden.

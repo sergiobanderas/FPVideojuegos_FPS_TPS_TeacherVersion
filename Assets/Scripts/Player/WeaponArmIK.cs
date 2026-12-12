@@ -1,14 +1,17 @@
 using UnityEngine;
 
 /// <summary>
-/// Raises the right arm of the character to hold the weapon in front of it, using humanoid IK
-/// (Inverse Kinematics): we tell the Animator WHERE the hand must be, and Unity bends the
-/// shoulder, elbow and wrist to get there.
+/// Holds the weapon in third person with humanoid IK (Inverse Kinematics).
 ///
-/// The arm points forward from the body, and up or down with the camera (pitch), so in third
-/// person the weapon follows where the player looks. The arm has three poses, blended smoothly:
-/// - Relaxed: when the player is not shooting, the arm is bent and the weapon a bit lower.
-/// - Aiming: when the player shoots, the arm is stretched. Each shot adds a small recoil.
+/// 1. This script places the weapon: it moves the weapon mount (a child of the player) in front of
+///    the right shoulder, using the poses of the equipped WeaponSO.
+/// 2. The hands follow the weapon: we tell the Animator WHERE each hand must be (the grips of the
+///    weapon), and Unity bends the shoulder, elbow and wrist to get there. One-handed weapons only
+///    have a right hand grip; rifles have a left hand grip too.
+///
+/// The weapon blends between three poses:
+/// - Guard: when the player is not shooting (pistol low, rifle across the body).
+/// - Aim: when the player shoots, the weapon points where the player looks. Each shot adds a small recoil.
 /// - Raised: next to a wall, the weapon turns up so it does not go through the wall.
 ///
 /// Requirements: this script must be on the same object as the Animator, and the Animator
@@ -20,57 +23,59 @@ public class WeaponArmIK : MonoBehaviour
     [Header("Aim")]
     [Tooltip("Object whose vertical rotation (pitch) tells where the player looks: PlayerCameraRoot")]
     [SerializeField] private Transform aimSource;
-    [Tooltip("Max degrees the arm can aim up or down")]
+    [Tooltip("Max degrees the weapon can aim up or down")]
     [SerializeField] private float maxAimPitch = 60f;
+    [Tooltip("Seconds the weapon stays in the aim pose after the last shot")]
+    [SerializeField] private float aimHoldTime = 1f;
+    [Tooltip("How fast (per second) the weapon goes from guard to aim and back: 1 / speed = seconds")]
+    [SerializeField] private float aimSpeed = 8f;
+    [Tooltip("When aiming, the barrel points at the target under the crosshair, at least this far (m), so a very close target does not turn the weapon too much")]
+    [SerializeField] private float minAimDistance = 4f;
+    [Tooltip("Distance (m) used when the crosshair is on the sky")]
+    [SerializeField] private float maxAimDistance = 100f;
 
-    [Header("Arm")]
-    [Tooltip("How much the IK controls the arm: 0 = animation only, 1 = IK only")]
+    [Header("Weapon")]
+    [Tooltip("Third person weapon mount: an empty child of the player. This script moves it, and the weapon model is inside it")]
+    [SerializeField] private Transform weaponMount;
+    [Tooltip("How much the IK controls the arms: 0 = animation only, 1 = IK only")]
     [Range(0f, 1f)]
     [SerializeField] private float weight = 1f;
-    [Tooltip("Distance (m) from the shoulder to the hand when aiming (arm stretched)")]
-    [SerializeField] private float armReach = 0.5f;
-    [Tooltip("Sideways offset (m) of the hand from the shoulder: positive = to the right, so the camera behind the shoulder can see the weapon")]
-    [SerializeField] private float handSideOffset = 0.12f;
-    [Tooltip("Extra rotation of the hand (degrees). Z = -90 turns the palm to the side, with the thumb up, to hold a pistol")]
-    [SerializeField] private Vector3 handRotationOffset = new Vector3(0f, 0f, -90f);
-
-    [Header("Relaxed Pose")]
-    [Tooltip("Distance (m) from the shoulder to the hand when the player is not shooting (arm bent)")]
-    [SerializeField] private float relaxedArmReach = 0.3f;
-    [Tooltip("Height (m) of the hand in the relaxed pose: negative = lower than the shoulder line")]
-    [SerializeField] private float relaxedHandHeight = -0.12f;
-    [Tooltip("Degrees the weapon points down in the relaxed pose")]
-    [SerializeField] private float relaxedPitch = 25f;
-    [Tooltip("Seconds the arm stays stretched after the last shot")]
-    [SerializeField] private float aimHoldTime = 1f;
-    [Tooltip("How fast (per second) the arm stretches and bends: 1 / speed = seconds")]
-    [SerializeField] private float aimSpeed = 8f;
 
     [Header("Recoil")]
-    [Tooltip("Distance (m) the hand moves back with each shot")]
+    [Tooltip("Distance (m) the weapon moves back with each shot")]
     [SerializeField] private float recoilDistance = 0.08f;
     [Tooltip("Degrees the weapon turns up with each shot (negative = up)")]
     [SerializeField] private float recoilPitch = -15f;
-    [Tooltip("How fast (per second) the arm comes back after the recoil: 1 / speed = seconds")]
+    [Tooltip("Length (m) of the weapon that uses the full Recoil Pitch (the pistol). Longer weapons turn up less, so their muzzle rises about the same distance")]
+    [SerializeField] private float recoilReferenceLength = 0.27f;
+    [Tooltip("How fast (per second) the weapon comes back after the recoil: 1 / speed = seconds")]
     [SerializeField] private float recoilRecoverSpeed = 5f;
+
+    [Header("Two-Handed Weapons")]
+    [Tooltip("Where the right elbow points when aiming a rifle, relative to the right shoulder: up and out, so the arm leaves room for the stock")]
+    [SerializeField] private Vector3 rightElbowHint = new Vector3(0.4f, -0.25f, -0.1f);
+    [Tooltip("Where the left elbow points when holding a rifle, relative to the left shoulder: down, under the weapon")]
+    [SerializeField] private Vector3 leftElbowHint = new Vector3(0f, -0.45f, 0.2f);
 
     [Header("Walls")]
     [Tooltip("Layers that block the weapon. Uncheck 'Player', so our own body does not block it")]
     [SerializeField] private LayerMask obstacleLayers = ~0;
-    [Tooltip("Length (m) of the weapon in front of the hand")]
-    [SerializeField] private float weaponLength = 0.35f;
-    [Tooltip("Distance (m) from the shoulder to the hand when the weapon is raised next to a wall")]
-    [SerializeField] private float raisedArmReach = 0.25f;
-    [Tooltip("Degrees the weapon turns up when it is raised next to a wall")]
-    [SerializeField] private float raisedPitch = -70f;
+    [Tooltip("Pose of the weapon next to a wall, relative to the right shoulder and where the player aims")]
+    [SerializeField] private WeaponHoldPose raisedPose = new WeaponHoldPose(new Vector3(0.126f, -0.059f, 0.25f), new Vector3(-70f, 0f, 0f));
     [Tooltip("How fast (per second) the weapon goes up and down: 1 / speed = seconds")]
     [SerializeField] private float raiseSpeed = 6f;
 
     private Animator animator;
     private Transform rightShoulder;
+    private Transform leftShoulder;
+
+    private WeaponSO weapon;
+    private WeaponModel model;
+    // Distance from the weapon pivot to the muzzle: how long the weapon is in front of the hand.
+    private float weaponLength;
 
     // Each value goes from 0 to 1 and tells how much of each pose we use.
-    private float aimAmount;     // 0 = relaxed, 1 = aiming (arm stretched)
+    private float aimAmount;     // 0 = guard, 1 = aim
     private float recoilAmount;  // 1 just after a shot, then back to 0
     private float raisedAmount;  // 0 = weapon pointing forward, 1 = weapon raised (a wall is in front)
 
@@ -82,10 +87,21 @@ public class WeaponArmIK : MonoBehaviour
 
         // A humanoid Animator knows the bones by their role, whatever their names are.
         rightShoulder = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+        leftShoulder = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
     }
 
     /// <summary>
-    /// Called by Weapon on every shot: the arm stretches (if it was relaxed) and kicks back.
+    /// Called by WeaponInventory when the player changes the weapon.
+    /// </summary>
+    public void SetWeapon(WeaponSO newWeapon, WeaponModel newModel)
+    {
+        weapon = newWeapon;
+        model = newModel;
+        weaponLength = newModel.Muzzle.localPosition.magnitude;
+    }
+
+    /// <summary>
+    /// Called by Weapon on every shot: the weapon goes to the aim pose (if it was in guard) and kicks back.
     /// </summary>
     public void OnShoot()
     {
@@ -99,39 +115,81 @@ public class WeaponArmIK : MonoBehaviour
     /// </summary>
     private void OnAnimatorIK(int layerIndex)
     {
+        if (weapon == null || model == null)
+        {
+            animator.SetIKPositionWeight(AvatarIKGoal.RightHand, 0f);
+            animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0f);
+            animator.SetIKHintPositionWeight(AvatarIKHint.RightElbow, 0f);
+            animator.SetIKHintPositionWeight(AvatarIKHint.LeftElbow, 0f);
+            return;
+        }
+
         Quaternion aimRotation = GetAimRotation();
         UpdateAimAndRecoil();
         UpdateRaisedAmount(aimRotation);
 
-        // 1. From relaxed to aiming. Lerp (numbers) blends two values: aimAmount 0 gives the first one, 1 gives the second one.
-        float reach = Mathf.Lerp(relaxedArmReach, armReach, aimAmount);
-        float height = Mathf.Lerp(relaxedHandHeight, 0f, aimAmount);
-        float pitch = Mathf.Lerp(relaxedPitch, 0f, aimAmount);
+        PlaceWeapon(aimRotation);
 
-        // 2. Recoil: the hand goes back and the weapon turns up. recoilAmount goes back to 0, and the arm with it.
-        reach -= recoilDistance * recoilAmount;
-        pitch += recoilPitch * recoilAmount;
-        Quaternion poseRotation = aimRotation * Quaternion.Euler(pitch, 0f, 0f);
-
-        // 3. Next to a wall the weapon turns up and the hand gets closer to the shoulder, so the weapon does not go through the wall.
-        // Slerp does the same as Lerp, with rotations.
-        poseRotation = Quaternion.Slerp(poseRotation, aimRotation * Quaternion.Euler(raisedPitch, 0f, 0f), raisedAmount);
-        reach = Mathf.Lerp(reach, raisedArmReach, raisedAmount);
-        height = Mathf.Lerp(height, 0f, raisedAmount);
-
-        // The hand goes in front of the shoulder, in the direction of the pose.
-        Vector3 handPosition = rightShoulder.position + poseRotation * new Vector3(handSideOffset, height, reach);
-        Quaternion handRotation = poseRotation * Quaternion.Euler(handRotationOffset);
-
-        animator.SetIKPositionWeight(AvatarIKGoal.RightHand, weight);
-        animator.SetIKRotationWeight(AvatarIKGoal.RightHand, weight);
-        animator.SetIKPosition(AvatarIKGoal.RightHand, handPosition);
-        animator.SetIKRotation(AvatarIKGoal.RightHand, handRotation);
+        // The hands go to the grips of the weapon. The grips are children of the weapon,
+        // so they have already moved with it (and with its kickback animation).
+        SetHandIK(AvatarIKGoal.RightHand, model.RightHandGrip);
+        SetHandIK(AvatarIKGoal.LeftHand, model.LeftHandGrip);
+        SetElbowHints(aimRotation);
     }
 
     /// <summary>
-    /// The arm is stretched while we shot less than aimHoldTime seconds ago: if we keep shooting, it stays stretched.
-    /// MoveTowards changes a value a little every frame, so the arm moves smoothly between poses.
+    /// Moves the weapon mount: guard and aim poses blended, plus the recoil, plus the raised pose next to walls.
+    /// </summary>
+    private void PlaceWeapon(Quaternion aimRotation)
+    {
+        Vector3 shoulder = rightShoulder.position;
+
+        // The guard pose follows the body (only its horizontal rotation), the aim pose follows where the player looks.
+        Quaternion bodyRotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+        Vector3 guardPosition = shoulder + bodyRotation * weapon.GuardPose.position;
+        Quaternion guardRotation = bodyRotation * Quaternion.Euler(weapon.GuardPose.rotation);
+        Vector3 aimPosition = shoulder + aimRotation * weapon.AimPose.position;
+        // When aiming, the barrel points at the target under the crosshair: the bullet goes from the muzzle to that
+        // point (Weapon, two-phase shot), so it comes straight out of the barrel instead of going out to one side.
+        // The camera is over the shoulder, so "straight forward" and "to the crosshair" are not the same direction.
+        Quaternion barrelRotation = Quaternion.LookRotation(GetCrosshairTarget() - aimPosition, aimRotation * Vector3.up);
+        Quaternion aimPoseRotation = barrelRotation * Quaternion.Euler(weapon.AimPose.rotation);
+
+        // 1. From guard to aim. Lerp blends two positions and Slerp two rotations: aimAmount 0 = guard, 1 = aim.
+        Vector3 position = Vector3.Lerp(guardPosition, aimPosition, aimAmount);
+        Quaternion rotation = Quaternion.Slerp(guardRotation, aimPoseRotation, aimAmount);
+
+        // 2. Recoil: the weapon goes back along its barrel and turns up. recoilAmount goes back to 0, and the weapon with it.
+        position -= rotation * Vector3.forward * (recoilDistance * recoilAmount);
+        float pitch = recoilPitch * Mathf.Min(1f, recoilReferenceLength / weaponLength);
+        rotation *= Quaternion.Euler(pitch * recoilAmount, 0f, 0f);
+
+        // 3. Next to a wall the weapon turns up, close to the shoulder, so it does not go through the wall.
+        Quaternion raisedRotation = aimRotation * Quaternion.Euler(raisedPose.rotation);
+        Vector3 raisedPosition = shoulder + raisedRotation * raisedPose.position;
+        position = Vector3.Lerp(position, raisedPosition, raisedAmount);
+        rotation = Quaternion.Slerp(rotation, raisedRotation, raisedAmount);
+
+        weaponMount.SetPositionAndRotation(position, rotation);
+    }
+
+    private void SetHandIK(AvatarIKGoal hand, Transform grip)
+    {
+        // No grip (the left hand of a pistol): weight 0, the hand keeps the animation.
+        float handWeight = grip != null ? weight : 0f;
+        animator.SetIKPositionWeight(hand, handWeight);
+        animator.SetIKRotationWeight(hand, handWeight);
+
+        if (grip != null)
+        {
+            animator.SetIKPosition(hand, grip.position);
+            animator.SetIKRotation(hand, grip.rotation);
+        }
+    }
+
+    /// <summary>
+    /// The weapon aims while we shot less than aimHoldTime seconds ago: if we keep shooting, it keeps aiming.
+    /// MoveTowards changes a value a little every frame, so the weapon moves smoothly between poses.
     /// </summary>
     private void UpdateAimAndRecoil()
     {
@@ -143,17 +201,52 @@ public class WeaponArmIK : MonoBehaviour
 
     /// <summary>
     /// Checks if the weapon would go through a wall: a sphere cast from the shoulder, in the aim direction,
-    /// as long as the arm plus the weapon. Then raisedAmount moves towards 1 (wall) or 0 (no wall).
+    /// as long as the aim pose plus the weapon. Then raisedAmount moves towards 1 (wall) or 0 (no wall).
     /// </summary>
     private void UpdateRaisedAmount(Quaternion aimRotation)
     {
         Vector3 direction = aimRotation * Vector3.forward;
-        float distance = armReach + weaponLength;
+        float distance = weapon.AimPose.position.z + weaponLength;
         bool isBlocked = Physics.SphereCast(rightShoulder.position, 0.05f, direction, out _, distance, obstacleLayers, QueryTriggerInteraction.Ignore);
 
         // MoveTowards changes the value a little every frame, so the weapon goes up and down smoothly.
         float target = isBlocked ? 1f : 0f;
         raisedAmount = Mathf.MoveTowards(raisedAmount, target, raiseSpeed * Time.deltaTime);
+    }
+
+    /// <summary>
+    /// An IK hint tells Unity which way to bend a joint. A hand can reach its target with the elbow
+    /// up, down or to the side: the hint chooses. With a rifle (a weapon with a left hand grip):
+    /// - Aiming, the right elbow goes up and out, like a real shooter, so the stock fits between the arm and the chest.
+    /// - The left elbow always stays down, under the weapon.
+    /// With a pistol the weights are 0 and the elbows bend as the animation says.
+    /// </summary>
+    private void SetElbowHints(Quaternion aimRotation)
+    {
+        bool isTwoHanded = model.LeftHandGrip != null;
+        float rightWeight = isTwoHanded ? weight * aimAmount * (1f - raisedAmount) : 0f;
+        float leftWeight = isTwoHanded ? weight : 0f;
+
+        animator.SetIKHintPositionWeight(AvatarIKHint.RightElbow, rightWeight);
+        animator.SetIKHintPosition(AvatarIKHint.RightElbow, rightShoulder.position + aimRotation * rightElbowHint);
+        animator.SetIKHintPositionWeight(AvatarIKHint.LeftElbow, leftWeight);
+        animator.SetIKHintPosition(AvatarIKHint.LeftElbow, leftShoulder.position + aimRotation * leftElbowHint);
+    }
+
+    /// <summary>
+    /// The point under the crosshair (centre of the screen), like phase 1 of the shot in Weapon:
+    /// a ray from the camera forward. It is never closer than minAimDistance.
+    /// </summary>
+    private Vector3 GetCrosshairTarget()
+    {
+        Transform cameraTransform = Camera.main.transform;
+        float distance = maxAimDistance;
+        if (Physics.Raycast(cameraTransform.position, cameraTransform.forward, out RaycastHit hit, maxAimDistance, obstacleLayers, QueryTriggerInteraction.Ignore))
+        {
+            distance = Mathf.Max(hit.distance, minAimDistance);
+        }
+
+        return cameraTransform.position + cameraTransform.forward * distance;
     }
 
     /// <summary>

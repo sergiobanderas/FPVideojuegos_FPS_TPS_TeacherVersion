@@ -34,11 +34,13 @@ Assets/
 ├── Scripts/                         # Our C# scripts
 │   ├── Player/                      # Player scripts (CameraModeSwitcher, WeaponArmIK...)
 │   ├── Enemies/                     # Enemy scripts (EnemyAI, HoverMotion, EnemyHealth...)
-│   ├── Weapons/                     # Weapon scripts (Weapon...)
+│   ├── Weapons/                     # Weapon scripts (Weapon, WeaponSO, WeaponInventory, WeaponPickup...)
+│   ├── UI/                          # UI scripts (WeaponHotbar...)
 │   └── Editor/                      # Editor-only tools (scene builder...)
 ├── Animations/                      # Our Animator Controllers (PlayerArmature with IK Pass, Weapon kickback)
 ├── Materials/                       # Our materials (HoveringRobot...)
-├── Prefabs/                         # Our prefabs (Enemies/HoveringRobot, Effects/MuzzleFlash...)
+├── Prefabs/                         # Our prefabs (Enemies, Effects, Weapons, Pickups...)
+├── ScriptableObjects/               # Our data assets (Weapons: Pistol, MachineGun, Sniper)
 ├── Settings/                        # URP render pipeline assets and volume profiles
 ├── Starter Assets/                  # Imported Asset Store package (do not modify)
 ├── GDTV Sharp Shooter Assets/       # Imported art package (do not modify)
@@ -65,6 +67,7 @@ The project is built in small steps. Each step has a **detailed tutorial** in th
 | 4 – Raycast, Shoot Input and Enemy Health | Shoot with the left mouse button: a **raycast** from the centre of the screen (works in both views, ignoring the `Player` layer). Robots get an **EnemyHealth** component and are destroyed after 3 hits. A glowing **tracer** (LineRenderer) shows each shot from the gun muzzle to the hit point. In third person the body faces the camera and the shot has two phases (camera aim, then muzzle ray), like Fortnite. | [Step 4](Docs/Tutorial_FPS_TPS_Step4_Raycast_Shoot_Enemy_Health.md) |
 | 5 – Muzzle Flash | A **particle system** (tweaked copy of a Simple FX effect) bursts at the muzzle of the visible pistol on every shot. HDR material + Bloom make it glow. | [Step 5](Docs/Tutorial_FPS_TPS_Step5_Muzzle_Flash.md) |
 | 6 – Weapon Animation | The pistol **kicks back** on every shot: an **Animator** on a `Kickback` parent plays a recorded clip from code (`Animator.Play`), in both views. The weapon no longer goes through walls: an **overlay camera** draws the FPS weapon on top, and in TPS the arm IK **raises the weapon** next to walls. In TPS the arm is bent while walking, and stretches with a **recoil** when shooting. | [Step 6](Docs/Tutorial_FPS_TPS_Step6_Weapon_Animation.md) |
+| 7 – Weapon Pickups and Inventory | Two new weapons (**machine gun** and **sniper**) float in the level and are picked up by **walking over them** (trigger + `OnTriggerEnter`). Each weapon is a **ScriptableObject** with its stats (damage, fire rate, automatic, range) and poses. Like Fortnite, an **inventory** with a max number of slots, keys **1/2/3** and the **mouse wheel** to change weapon, **G** to drop it, and a **hotbar** at the bottom right (uGUI + C# event). In TPS the IK places the weapon and takes **both hands** to its grips: rifles crossed over the body in guard, and at the shoulder when shooting. | [Step 7](Docs/Tutorial_FPS_TPS_Step7_Weapon_Pickups_Inventory.md) |
 
 ## Roadmap
 
@@ -77,6 +80,7 @@ A tentative plan of the upcoming steps (it may change as we go):
 - [x] Step 4 – Raycast shooting, shoot input and enemy health
 - [x] Step 5 – Muzzle flash (particle system)
 - [x] Step 6 – Weapon kickback animation and weapons not going through walls
+- [x] Step 7 – Weapon pickups, inventory (slots, switch, drop), hotbar and two-handed rifles
 - [ ] Hit effects (impact, robot explosion)
 - [ ] Aiming in third person and strafe animations
 - [ ] HUD: ammo and health
