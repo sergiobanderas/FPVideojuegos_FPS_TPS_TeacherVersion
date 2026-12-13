@@ -175,6 +175,15 @@ public class CameraModeSwitcher : MonoBehaviour
         ApplySettings(isFirstPerson ? firstPersonSettings : thirdPersonSettings);
     }
 
+    /// <summary>
+    /// Applies again the settings of the current mode. PlayerCrouch calls it when the player stands up,
+    /// to get back the walk and sprint speeds.
+    /// </summary>
+    public void RefreshModeSettings()
+    {
+        ApplySettings(currentMode == CameraMode.FirstPerson ? firstPersonSettings : thirdPersonSettings);
+    }
+
     private void ApplySettings(ModeSettings settings)
     {
         playerController.TopClamp = settings.topClamp;

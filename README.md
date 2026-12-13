@@ -69,6 +69,7 @@ The project is built in small steps. Each step has a **detailed tutorial** in th
 | 6 – Weapon Animation | The pistol **kicks back** on every shot: an **Animator** on a `Kickback` parent plays a recorded clip from code (`Animator.Play`), in both views. The weapon no longer goes through walls: an **overlay camera** draws the FPS weapon on top, and in TPS the arm IK **raises the weapon** next to walls. In TPS the arm is bent while walking, and stretches with a **recoil** when shooting. | [Step 6](Docs/Tutorial_FPS_TPS_Step6_Weapon_Animation.md) |
 | 7 – Weapon Pickups and Inventory | Two new weapons (**machine gun** and **sniper**) float in the level and are picked up by **walking over them** (trigger + `OnTriggerEnter`). Each weapon is a **ScriptableObject** with its stats (damage, fire rate, automatic, range) and poses. Like Fortnite, an **inventory** with a max number of slots, keys **1/2/3** and the **mouse wheel** to change weapon, **G** to drop it, and a **hotbar** at the bottom right (uGUI + C# event). In TPS the IK places the weapon and takes **both hands** to its grips: rifles crossed over the body in guard, and at the shoulder when shooting. | [Step 7](Docs/Tutorial_FPS_TPS_Step7_Weapon_Pickups_Inventory.md) |
 | 8 – Weapon Zoom | Hold the **right mouse button** to zoom: the camera **field of view** (Cinemachine `Lens.FieldOfView`) changes smoothly with `MoveTowards` + `Lerp`, with values per weapon in the `WeaponSO`. In TPS the camera comes closer to the shoulder and the character keeps the aim pose, like Fortnite. The **sniper** uses a **scope**: first person view (also from TPS), a full screen **vignette** and the weapon hidden. Lower mouse sensitivity with an Input System **binding override** (extra `ScaleVector2` processor), without touching the Starter Assets. | [Step 8](Docs/Tutorial_FPS_TPS_Step8_Weapon_Zoom.md) |
+| 9 – Player Crouch | Press **Left Ctrl** to crouch and again to stand up. Two **Mixamo** animations (crouch idle and crouch walk) imported as **Humanoid** clips (loop, root motion *Bake Into Pose*) and mixed in a new **Blend Tree** state of the Animator Controller, with a `Crouch` **bool** parameter. The **CharacterController** gets shorter (`height` and `center`), the camera goes down in both views and the player is slower. **`Physics.CheckCapsule`** stops the player from standing up under a low ceiling, and jumping stands it up first. | [Step 9](Docs/Tutorial_FPS_TPS_Step9_Player_Crouch.md) |
 
 ## Roadmap
 
@@ -83,6 +84,7 @@ A tentative plan of the upcoming steps (it may change as we go):
 - [x] Step 6 – Weapon kickback animation and weapons not going through walls
 - [x] Step 7 – Weapon pickups, inventory (slots, switch, drop), hotbar and two-handed rifles
 - [x] Step 8 – Weapon zoom (FPS and Fortnite-style TPS) and sniper scope
+- [x] Step 9 – Player crouch (Mixamo animations, Left Ctrl toggle)
 - [ ] Hit effects (impact, robot explosion)
 - [ ] Aiming in third person and strafe animations
 - [ ] HUD: ammo and health
