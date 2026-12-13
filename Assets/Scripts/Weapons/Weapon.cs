@@ -118,8 +118,10 @@ public class Weapon : MonoBehaviour
         ShowTracer(origin, hit.point);
         Debug.Log("Hit: " + hit.collider.name);
 
-        // If what we hit has an EnemyHealth component, it takes damage.
-        if (hit.collider.TryGetComponent(out EnemyHealth enemyHealth))
+        // If what we hit has an EnemyHealth component, it takes damage. GetComponentInParent also looks in the parents:
+        // the collider of the enemy ball (Step 10) is a child of the object with EnemyHealth.
+        EnemyHealth enemyHealth = hit.collider.GetComponentInParent<EnemyHealth>();
+        if (enemyHealth != null)
         {
             enemyHealth.TakeDamage(currentWeapon.Damage);
         }
