@@ -10,6 +10,7 @@ using UnityEngine;
 ///   or after lifeTime seconds if it touches nothing.
 /// - The player can shoot it: the ball has an EnemyHealth with 1 health, and a Hitbox child collider
 ///   (not a trigger) that the shots of the player can hit.
+/// - When it touches something it leaves a small burst (hitEffect). When it is shot, its EnemyHealth leaves the same burst.
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 public class EnemyProjectile : MonoBehaviour
@@ -20,6 +21,8 @@ public class EnemyProjectile : MonoBehaviour
     [SerializeField] private int damage = 1;
     [Tooltip("Seconds until the ball is destroyed if it touches nothing")]
     [SerializeField] private float lifeTime = 5f;
+    [Tooltip("Optional: effect created where the ball touches something (a small burst)")]
+    [SerializeField] private GameObject hitEffect;
 
     private void Start()
     {
@@ -46,7 +49,12 @@ public class EnemyProjectile : MonoBehaviour
             playerHealth.TakeDamage(damage);
         }
 
-        // The player, a wall, the floor...: the ball disappears.
+        // The player, a wall, the floor...: the ball bursts and disappears.
+        if (hitEffect != null)
+        {
+            Instantiate(hitEffect, transform.position, Quaternion.identity);
+        }
+
         Destroy(gameObject);
     }
 }

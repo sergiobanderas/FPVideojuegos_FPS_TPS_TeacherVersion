@@ -100,6 +100,7 @@ MonoBehaviour:
   speed: 5
   damage: 1
   lifeTime: 5
+  hitEffect: {fileID: 8039603864444782500, guid: e8e60f91efc8053418be833c4fffa456, type: 3}
 --- !u!114 &3087201998260455122
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113,6 +114,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   startingHealth: 1
+  deathEffect: {fileID: 8039603864444782500, guid: e8e60f91efc8053418be833c4fffa456, type: 3}
 --- !u!1 &757852071187673145
 GameObject:
   m_ObjectHideFlags: 0

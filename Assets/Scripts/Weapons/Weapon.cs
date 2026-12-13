@@ -22,6 +22,8 @@ public class Weapon : MonoBehaviour
     [SerializeField] private ShotTracer shotTracer;
     [Tooltip("Arm IK of the character: in third person the arms stretch and kick back when we shoot")]
     [SerializeField] private WeaponArmIK armIK;
+    [Tooltip("Effect created where a shot hits something (sparks). It looks along the normal of the surface")]
+    [SerializeField] private GameObject impactEffect;
 
     [Header("Input")]
     [Tooltip("Action that fires the weapon. You can add more bindings, like <Gamepad>/rightTrigger")]
@@ -117,6 +119,13 @@ public class Weapon : MonoBehaviour
 
         ShowTracer(origin, hit.point);
         Debug.Log("Hit: " + hit.collider.name);
+
+        // The impact effect looks along the normal: the direction that points out of the surface we hit,
+        // so the sparks jump out of the wall, not into it.
+        if (impactEffect != null)
+        {
+            Instantiate(impactEffect, hit.point, Quaternion.LookRotation(hit.normal));
+        }
 
         // If what we hit has an EnemyHealth component, it takes damage. GetComponentInParent also looks in the parents:
         // the collider of the enemy ball (Step 10) is a child of the object with EnemyHealth.

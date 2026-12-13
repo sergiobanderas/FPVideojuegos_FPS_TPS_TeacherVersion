@@ -153,6 +153,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   startingHealth: 3
+  deathEffect: {fileID: 4134350793105192106, guid: e5ec10fbb3154bb489abad69a019da37, type: 3}
 --- !u!114 &4189242455178526713
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -3017,6 +3017,7 @@ MonoBehaviour:
     m_Bits: 1079
   shotTracer: {fileID: 1292826625}
   armIK: {fileID: 1762682265}
+  impactEffect: {fileID: 3759922074246844276, guid: 5d96fb55f564ed843880ce45755e7d59, type: 3}
   shootAction:
     m_Name: Shoot
     m_Type: 1
