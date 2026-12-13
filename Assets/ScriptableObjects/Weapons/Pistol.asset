@@ -17,6 +17,10 @@ MonoBehaviour:
   fireRate: 4
   isAutomatic: 0
   range: 100
+  canZoom: 1
+  zoomFieldOfView: 30
+  zoomSensitivity: 0.7
+  useScope: 0
   modelPrefab: {fileID: 816029092516535996, guid: 30ff2faf3b01d3340b77d1f3cb9906ab, type: 3}
   pickupPrefab: {fileID: 2688294595026727845, guid: d108b32419cf42b4da32eaa160c6e85b, type: 3}
   firstPersonPose:

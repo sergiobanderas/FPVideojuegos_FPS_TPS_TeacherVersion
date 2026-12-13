@@ -80,6 +80,8 @@ public class WeaponArmIK : MonoBehaviour
     private float raisedAmount;  // 0 = weapon pointing forward, 1 = weapon raised (a wall is in front)
 
     private float lastShotTime = Mathf.NegativeInfinity;
+    // True while the player zooms (WeaponZoom): the weapon stays in the aim pose without shooting.
+    private bool isHoldingAim;
 
     private void Awake()
     {
@@ -98,6 +100,14 @@ public class WeaponArmIK : MonoBehaviour
         weapon = newWeapon;
         model = newModel;
         weaponLength = newModel.Muzzle.localPosition.magnitude;
+    }
+
+    /// <summary>
+    /// Called by WeaponZoom: while zooming, the weapon stays in the aim pose, like aiming down sights in Fortnite.
+    /// </summary>
+    public void SetAiming(bool aiming)
+    {
+        isHoldingAim = aiming;
     }
 
     /// <summary>
@@ -193,7 +203,7 @@ public class WeaponArmIK : MonoBehaviour
     /// </summary>
     private void UpdateAimAndRecoil()
     {
-        bool isAiming = Time.time - lastShotTime < aimHoldTime;
+        bool isAiming = isHoldingAim || Time.time - lastShotTime < aimHoldTime;
         aimAmount = Mathf.MoveTowards(aimAmount, isAiming ? 1f : 0f, aimSpeed * Time.deltaTime);
 
         recoilAmount = Mathf.MoveTowards(recoilAmount, 0f, recoilRecoverSpeed * Time.deltaTime);

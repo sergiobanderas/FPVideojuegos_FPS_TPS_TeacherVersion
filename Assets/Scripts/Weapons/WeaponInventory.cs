@@ -51,6 +51,8 @@ public class WeaponInventory : MonoBehaviour
     public int MaxWeapons => maxWeapons;
     public int WeaponCount => weapons.Count;
     public int CurrentIndex => currentIndex;
+    // The weapon in the hand, or null before the first weapon is added.
+    public WeaponSO CurrentWeapon => GetWeapon(currentIndex);
 
     private void Awake()
     {

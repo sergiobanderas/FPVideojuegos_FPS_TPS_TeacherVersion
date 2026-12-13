@@ -43,6 +43,17 @@ public class WeaponSO : ScriptableObject
     [Tooltip("Max distance (m) a shot can reach")]
     [SerializeField] private float range = 100f;
 
+    [Header("Zoom")]
+    [Tooltip("Can the player zoom with this weapon (right mouse button held)?")]
+    [SerializeField] private bool canZoom = true;
+    [Tooltip("Camera field of view (degrees) when zoomed. The normal one is 40: a smaller value zooms in more")]
+    [SerializeField] private float zoomFieldOfView = 30f;
+    [Tooltip("Mouse sensitivity multiplier when zoomed: 1 = normal, 0.3 = much slower, for precise aiming")]
+    [Range(0.05f, 1f)]
+    [SerializeField] private float zoomSensitivity = 0.7f;
+    [Tooltip("Scope: when zoomed, look through the weapon scope (vignette, first person view)")]
+    [SerializeField] private bool useScope;
+
     [Header("Prefabs")]
     [Tooltip("Model held by the player (used in first and third person)")]
     [SerializeField] private WeaponModel modelPrefab;
@@ -65,6 +76,10 @@ public class WeaponSO : ScriptableObject
     public float FireRate => fireRate;
     public bool IsAutomatic => isAutomatic;
     public float Range => range;
+    public bool CanZoom => canZoom;
+    public float ZoomFieldOfView => zoomFieldOfView;
+    public float ZoomSensitivity => zoomSensitivity;
+    public bool UseScope => useScope;
     public WeaponModel ModelPrefab => modelPrefab;
     public WeaponPickup PickupPrefab => pickupPrefab;
     public WeaponHoldPose FirstPersonPose => firstPersonPose;
